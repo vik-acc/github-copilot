@@ -1,6 +1,17 @@
-# github-copilot
+# Basic Calculator
 
-A small Python HTTP server that returns a random quote as JSON.
+A small browser-based calculator for addition, subtraction, multiplication, and division.
+
+## Requirements
+
+- Python 3.7 or newer. The server uses `http.server.ThreadingHTTPServer`, available starting in Python 3.7.
+- No third-party packages are needed; the application uses only Python's standard library.
+
+Check your installed version with:
+
+```powershell
+python --version
+```
 
 ## Run
 
@@ -8,8 +19,4 @@ A small Python HTTP server that returns a random quote as JSON.
 python test.py
 ```
 
-Open `http://127.0.0.1:8000/quote` in your browser or send:
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:8000/quote
-```
+Open `http://127.0.0.1:8000` in your browser and enter two numbers to calculate.
