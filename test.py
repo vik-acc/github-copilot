@@ -26,6 +26,8 @@ PAGE = """<!doctype html>
         <option value="-">Subtract (-)</option>
         <option value="*">Multiply (×)</option>
         <option value="/">Divide (÷)</option>
+        <option value="^">Power (^)</option>
+        <option value="√">Nth root (√)</option>
       </select>
     </label>
     <label>Second number <input name="right" type="number" step="any" required></label>
@@ -55,11 +57,64 @@ PAGE = """<!doctype html>
 </html>
 """
 
+def _power(left, right):
+    if left == 0 and right < 0:
+        return float("nan")
+
+    try:
+        result = left ** right
+    except OverflowError:
+        return float("inf")
+    except ZeroDivisionError:
+        return float("nan")
+    return result if isinstance(result, (int, float)) else float("nan")
+
+
+def _nth_root(left, right):
+    if right == 0:
+        return float("nan")
+    if left == 0 and right < 0:
+        return float("nan")
+
+    if left < 0:
+        if not float(right).is_integer():
+            return float("nan")
+        degree = int(right)
+        if degree % 2 == 0:
+            return float("nan")
+        try:
+            return -((-left) ** (1 / degree))
+        except OverflowError:
+            return float("inf")
+        except ZeroDivisionError:
+            return float("nan")
+
+    try:
+        return left ** (1 / right)
+    except OverflowError:
+        return float("inf")
+    except ZeroDivisionError:
+        return float("nan")
+
+
+def _square_root(left, right=None):
+    return math.sqrt(left) if left >= 0 else float("nan")
+
+
 OPERATIONS = {
     "+": lambda left, right: left + right,
     "-": lambda left, right: left - right,
     "*": lambda left, right: left * right,
     "/": lambda left, right: left / right,
+    "^": _power,
+    "**": _power,
+    "p": _power,
+    "pow": _power,
+    "power": _power,
+    "√": _nth_root,
+    "r": _nth_root,
+    "root": _nth_root,
+    "sqrt": _square_root,
 }
 
 
@@ -111,11 +166,40 @@ class CalculatorHandler(BaseHTTPRequestHandler):
             return
 
         if not isinstance(operator, str) or operator not in OPERATIONS:
-            self._send_json({"error": "Operation must be +, -, *, or /."}, 400)
+            self._send_json({"error": "Operation must be +, -, *, /, ^, or √."}, 400)
             return
 
         if operator == "/" and right == 0:
             self._send_json({"error": "Cannot divide by zero."}, 400)
+            return
+
+        if operator in ("^", "**", "p", "pow", "power") and left == 0 and right < 0:
+            self._send_json({"error": "Cannot raise zero to a negative exponent."}, 400)
+            return
+
+        if operator in ("^", "**", "p", "pow", "power") and left < 0 and not float(right).is_integer():
+            self._send_json({"error": "Cannot raise a negative number to a fractional exponent."}, 400)
+            return
+
+        if operator in ("√", "r", "root") and right == 0:
+            self._send_json({"error": "Cannot take the zeroth root."}, 400)
+            return
+
+        if operator in ("√", "r", "root") and left == 0 and right < 0:
+            self._send_json({"error": "Cannot take a negative-degree root of zero."}, 400)
+            return
+
+        if operator in ("√", "r", "root") and left < 0:
+            degree_is_integer = float(right).is_integer()
+            if not degree_is_integer:
+                self._send_json({"error": "Cannot take a fractional root of a negative number."}, 400)
+                return
+            if int(right) % 2 == 0:
+                self._send_json({"error": "Cannot take an even root of a negative number."}, 400)
+                return
+
+        if operator == "sqrt" and left < 0:
+            self._send_json({"error": "Cannot take the square root of a negative number."}, 400)
             return
 
         result = OPERATIONS[operator](left, right)

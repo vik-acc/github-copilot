@@ -1,6 +1,7 @@
 # Basic Calculator
 
-A small browser-based calculator for addition, subtraction, multiplication, and division.
+A small browser-based calculator for addition, subtraction, multiplication, division,
+power, and nth-root operations.
 
 ## Requirements
 
@@ -20,6 +21,8 @@ python test.py
 ```
 
 Open `http://127.0.0.1:8000` in your browser and enter two numbers to calculate.
+Power uses the first number as the base and the second as the exponent. Nth root uses
+the first number as the radicand and the second as the root degree.
 
 ## Test
 

@@ -47,6 +47,9 @@ def post_json(url, payload):
         ("-", 9, 4, 5),
         ("*", 6, 7, 42),
         ("/", 20, 5, 4),
+        ("^", 2, 8, 256),
+        ("√", 16, 2, 4),
+        ("√", -8, 3, -2),
     ],
 )
 def test_operations(operator, left, right, expected):
@@ -89,6 +92,8 @@ def test_get_unknown_route_returns_404(server_url):
         ({"left": 9, "operator": "-", "right": 4}, {"result": 5}),
         ({"left": 6, "operator": "*", "right": 7}, {"result": 42}),
         ({"left": 20, "operator": "/", "right": 5}, {"result": 4}),
+        ({"left": 2, "operator": "^", "right": 8}, {"result": 256}),
+        ({"left": 16, "operator": "√", "right": 2}, {"result": 4}),
     ],
 )
 def test_calculate_supported_operations(server_url, payload, expected):
@@ -110,11 +115,27 @@ def test_calculate_supported_operations(server_url, payload, expected):
         ),
         (
             {"left": 1, "operator": "%", "right": 1},
-            "Operation must be +, -, *, or /.",
+            "Operation must be +, -, *, /, ^, or √.",
         ),
         (
             {"left": 1, "operator": "/", "right": 0},
             "Cannot divide by zero.",
+        ),
+        (
+            {"left": 0, "operator": "^", "right": -1},
+            "Cannot raise zero to a negative exponent.",
+        ),
+        (
+            {"left": 0, "operator": "√", "right": -2},
+            "Cannot take a negative-degree root of zero.",
+        ),
+        (
+            {"left": -8, "operator": "√", "right": 2},
+            "Cannot take an even root of a negative number.",
+        ),
+        (
+            {"left": -8, "operator": "√", "right": 1.5},
+            "Cannot take a fractional root of a negative number.",
         ),
         (
             {"left": 1e308, "operator": "*", "right": 1e308},
