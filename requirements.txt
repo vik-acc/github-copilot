@@ -1,2 +1,3 @@
 # Requires Python 3.7 or newer (uses http.server.ThreadingHTTPServer).
 # No third-party packages are required; all imports are from the standard library.
+pytest>=7.4.4

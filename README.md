@@ -20,3 +20,12 @@ python test.py
 ```
 
 Open `http://127.0.0.1:8000` in your browser and enter two numbers to calculate.
+
+## Test
+
+Install pytest and run the test suite:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pytest -q
+```
