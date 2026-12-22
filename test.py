@@ -10,14 +10,105 @@ PAGE = """<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Basic Calculator</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 3rem auto; max-width: 24rem; padding: 0 1rem; }
-    form { display: grid; gap: 1rem; }
-    input, select, button { font: inherit; padding: .6rem; }
-    #result { min-height: 1.5em; }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      color: #563044;
+      font-family: system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(255, 255, 255, .55) 0 8%, transparent 28%),
+        radial-gradient(ellipse at 78% 72%, rgba(255, 182, 210, .8) 0 12%, transparent 38%),
+        linear-gradient(135deg, #ffd7e6 0%, #f6a8c8 38%, #f7b6cf 68%, #e98bb5 100%);
+      background-size: 180% 180%, 160% 160%, 300% 300%;
+      animation: pinkWave 12s ease-in-out infinite alternate;
+    }
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: 160vmax;
+      height: 38vmax;
+      left: -30vmax;
+      border-radius: 48%;
+      background: rgba(255, 220, 236, .42);
+      filter: blur(18px);
+      transform: rotate(-8deg);
+      animation: waveDrift 10s ease-in-out infinite alternate;
+    }
+    body::before { bottom: -24vmax; }
+    body::after {
+      top: -28vmax;
+      background: rgba(255, 190, 216, .32);
+      animation-duration: 14s;
+      animation-direction: alternate-reverse;
+    }
+    body > * {
+      width: min(calc(100vw - 2rem), 24rem);
+    }
+    h1 {
+      margin: 0 0 1rem;
+      text-align: center;
+    }
+    form {
+      display: grid;
+      gap: 1rem;
+      padding: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, .7);
+      border-radius: 1.25rem;
+      background: rgba(255, 246, 250, .72);
+      box-shadow: 0 1.25rem 3rem rgba(166, 69, 117, .18);
+      backdrop-filter: blur(14px);
+    }
+    label { display: grid; gap: .35rem; font-weight: 600; }
+    input, select, button {
+      width: 100%;
+      font: inherit;
+      padding: .7rem;
+      border: 1px solid rgba(188, 95, 139, .28);
+      border-radius: .65rem;
+      background: rgba(255, 255, 255, .82);
+      color: #563044;
+    }
+    button {
+      cursor: pointer;
+      border: 0;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ef7eb1, #ce668f);
+      color: white;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 .75rem 1.25rem rgba(178, 75, 125, .25);
+    }
+    #result {
+      min-height: 1.5em;
+      margin: .75rem 0 0;
+      text-align: center;
+      font-weight: 700;
+    }
+    @keyframes pinkWave {
+      0% { background-position: 0% 20%, 100% 80%, 0% 50%; }
+      50% { background-position: 100% 40%, 0% 20%, 100% 50%; }
+      100% { background-position: 20% 100%, 80% 0%, 50% 100%; }
+    }
+    @keyframes waveDrift {
+      from { transform: translateX(-3vmax) rotate(-8deg) scaleY(.9); }
+      to { transform: translateX(8vmax) rotate(5deg) scaleY(1.12); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body, body::before, body::after { animation: none; }
+    }
   </style>
 </head>
 <body>
-  <h1>Basic Calculator</h1>
+  <h1>Basic Calculator made using python</h1>
   <form id="calculator">
     <label>First number <input name="left" type="number" step="any" required></label>
     <label>Operation
